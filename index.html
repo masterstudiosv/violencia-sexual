@@ -1,1 +1,690 @@
-
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Violencia Sexual en El Salvador</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 60px 40px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120"><path d="M0,0 L1200,0 L1200,80 Q900,120 600,80 T0,80 Z" fill="rgba(255,255,255,0.05)"/></svg>');
+            background-size: cover;
+        }
+        
+        header h1 {
+            font-size: 2.8em;
+            margin-bottom: 15px;
+            position: relative;
+            z-index: 1;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        header p {
+            font-size: 1.2em;
+            position: relative;
+            z-index: 1;
+            opacity: 0.95;
+        }
+        
+        .alert-banner {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+            color: white;
+            padding: 20px 40px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.1em;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .content {
+            padding: 50px 40px;
+        }
+        
+        .section {
+            margin-bottom: 50px;
+            padding: 30px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            border-left: 5px solid #667eea;
+        }
+        
+        .section h2 {
+            color: #1e3c72;
+            font-size: 2em;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+        }
+        
+        .section h3 {
+            color: #2a5298;
+            font-size: 1.5em;
+            margin-top: 25px;
+            margin-bottom: 15px;
+        }
+        
+        .section p {
+            margin-bottom: 15px;
+            text-align: justify;
+            font-size: 1.05em;
+            color: #444;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin: 30px 0;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border-top: 4px solid #667eea;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 24px rgba(0,0,0,0.15);
+        }
+        
+        .stat-number {
+            font-size: 3em;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        
+        .stat-label {
+            font-size: 1.1em;
+            color: #666;
+            font-weight: 500;
+        }
+        
+        .chart-container {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            margin: 30px 0;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+        
+        .chart-title {
+            text-align: center;
+            color: #1e3c72;
+            font-size: 1.4em;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+        
+        .info-box {
+            background: linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%);
+            padding: 25px;
+            border-radius: 12px;
+            margin: 25px 0;
+            border-left: 5px solid #fdcb6e;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        
+        .info-box strong {
+            color: #d63031;
+            font-size: 1.1em;
+        }
+        
+        .types-list {
+            list-style: none;
+            padding-left: 0;
+        }
+        
+        .types-list li {
+            padding: 15px;
+            margin: 10px 0;
+            background: white;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        
+        .types-list li strong {
+            color: #1e3c72;
+            font-size: 1.1em;
+        }
+        
+        .citation {
+            background: #e8eaf6;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            font-size: 0.95em;
+            color: #555;
+            border-left: 4px solid #3f51b5;
+        }
+        
+        .citation::before {
+            content: "📚 Fuente: ";
+            font-weight: bold;
+            color: #3f51b5;
+        }
+        
+        .help-section {
+            background: linear-gradient(135deg, #00b894 0%, #00cec9 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 12px;
+            margin: 40px 0;
+            text-align: center;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+        }
+        
+        .help-section h2 {
+            color: white;
+            border-bottom: 3px solid white;
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .help-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin: 20px 0;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        footer {
+            background: #1e3c72;
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+        
+        .logos-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 60px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .logo-box {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+            min-width: 200px;
+            text-align: center;
+        }
+        
+        .logo-placeholder {
+            width: 150px;
+            height: 150px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0 auto 15px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+        
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 2em;
+            }
+            
+            .content {
+                padding: 30px 20px;
+            }
+            
+            .section {
+                padding: 20px;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Violencia Sexual en El Salvador</h1>
+            <p>Información, Estadísticas y Prevención</p>
+        </header>
+        
+        <div class="alert-banner">
+            🚨 Si eres víctima o conoces a alguien en peligro, busca ayuda inmediata. No estás sola/o.
+        </div>
+        
+        <div class="content">
+            <div class="section">
+                <h2>¿Qué es la Violencia Sexual?</h2>
+                <p>
+                    La violencia sexual comprende cualquier acción de carácter sexual ejercida sin el consentimiento de la víctima. Se trata de actos que afectan la libertad, dignidad e integridad física de las personas mediante el uso de fuerza, intimidación, coerción o aprovechamiento de situaciones de vulnerabilidad.
+                </p>
+                <div class="citation">
+                    ONU Mujeres: "Se entiende por violencia sexual cualquier acto de naturaleza sexual cometido contra la voluntad de otra persona."
+                </div>
+                
+                <h3>Tipos de Violencia Sexual</h3>
+                <ul class="types-list">
+                    <li>
+                        <strong>Violación:</strong> Penetración vaginal, anal u oral no consentida, utilizando cualquier parte del cuerpo o un objeto. Es la forma más grave de agresión sexual.
+                    </li>
+                    <li>
+                        <strong>Abuso Sexual:</strong> Atentado contra la libertad sexual sin violencia explícita, pero mediante engaño, coacción o sorpresa. Incluye el abuso sexual infantil.
+                    </li>
+                    <li>
+                        <strong>Acoso Sexual:</strong> Contacto físico no consentido como tocamientos, comentarios sexuales no deseados, insinuaciones y exhibición de órganos sexuales.
+                    </li>
+                    <li>
+                        <strong>Hostigamiento Sexual:</strong> Exigencia de favores sexuales aprovechando una posición de superioridad (laboral, docente o similar), con amenazas o castigos ante la negativa.
+                    </li>
+                    <li>
+                        <strong>Trata de Personas con Fines Sexuales:</strong> Explotación sexual forzada, incluyendo prostitución forzada.
+                    </li>
+                </ul>
+                <div class="citation">
+                    PortalCLÍNIC y ONU Mujeres - Definiciones de tipos de violencia sexual.
+                </div>
+            </div>
+            
+            <div class="section">
+                <h2>La Situación en El Salvador</h2>
+                <p>
+                    El Salvador enfrenta una crisis de violencia sexual que afecta principalmente a mujeres, niñas y adolescentes. Los datos revelados por instituciones como el Observatorio Universitario de Derechos Humanos (OUDH) de la UCA y la Organización de Mujeres Salvadoreñas por la Paz (ORMUSA) muestran cifras alarmantes que requieren atención urgente.
+                </p>
+                
+                <div class="info-box">
+                    <strong>Dato Crítico:</strong> Cada día, al menos 11 niñas, niños y adolescentes son víctimas de violencia sexual en El Salvador, según cifras oficiales. Sin embargo, se estima que muchos casos no se denuncian.
+                </div>
+                <div class="citation">
+                    UNICEF El Salvador - Estadísticas sobre violencia sexual contra la infancia.
+                </div>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-number">316</div>
+                        <div class="stat-label">Víctimas registradas en 2024 (medios)</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">87%</div>
+                        <div class="stat-label">Son menores de edad</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">91%</div>
+                        <div class="stat-label">De las víctimas son mujeres y niñas</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">5,712</div>
+                        <div class="stat-label">Mujeres y niñas agredidas anualmente (promedio 2019-2022)</div>
+                    </div>
+                </div>
+                <div class="citation">
+                    Observatorio de Derechos Humanos (OUDH-UCA) y ORMUSA - Informes 2024 sobre violencia sexual en El Salvador.
+                </div>
+                
+                <h3>Análisis por Edad y Género</h3>
+                <div class="chart-container">
+                    <div class="chart-title">Distribución de Víctimas de Violencia Sexual en 2024</div>
+                    <canvas id="victimChart"></canvas>
+                </div>
+                <div class="citation">
+                    Datos: OUDH-UCA y ORMUSA, 2024.
+                </div>
+                
+                <h3>Perfil del Agresor</h3>
+                <p>
+                    Un aspecto particularmente preocupante es que la mayoría de los agresores son personas cercanas a las víctimas, lo que convierte los hogares en espacios de alto riesgo.
+                </p>
+                <div class="chart-container">
+                    <div class="chart-title">Relación del Agresor con la Víctima (Primer Semestre 2024)</div>
+                    <canvas id="perpetratorChart"></canvas>
+                </div>
+                <div class="citation">
+                    ORMUSA - "Violencia sexual y embarazos tempranos contra niñas y adolescentes en 2024".
+                </div>
+                
+                <div class="info-box">
+                    <strong>Dato Revelador:</strong> El 93% de los agresores sexuales son hombres. El 45% de los hechos de violencia ocurrieron en las casas de las víctimas.
+                </div>
+                <div class="citation">
+                    OUDH-UCA - Informe sobre hechos de violencia sexual 2019-2023.
+                </div>
+            </div>
+            
+            <div class="section">
+                <h2>Tipos de Delitos Sexuales Registrados</h2>
+                <div class="chart-container">
+                    <div class="chart-title">Distribución de Delitos Sexuales (Promedio Anual)</div>
+                    <canvas id="crimeTypeChart"></canvas>
+                </div>
+                <div class="citation">
+                    OUDH-UCA - Análisis de 25,111 víctimas entre 2019-2022.
+                </div>
+            </div>
+            
+            <div class="section">
+                <h2>Impacto y Consecuencias</h2>
+                <p>
+                    La violencia sexual tiene devastadoras consecuencias físicas, psicológicas y sociales para las víctimas:
+                </p>
+                <ul class="types-list">
+                    <li><strong>Consecuencias Psicológicas:</strong> Depresión, ansiedad, trastorno de estrés postraumático, baja autoestima, sentimientos de culpa y vergüenza.</li>
+                    <li><strong>Consecuencias Físicas:</strong> Lesiones, embarazos no deseados, infecciones de transmisión sexual, trastornos alimenticios y del sueño.</li>
+                    <li><strong>Consecuencias Sociales:</strong> Aislamiento, dificultades en relaciones interpersonales, problemas escolares o laborales, estigmatización.</li>
+                </ul>
+                <div class="citation">
+                    MedlinePlus y Wikipedia - Información médica sobre violencia sexual y sus consecuencias.
+                </div>
+                
+                <div class="info-box">
+                    <strong>Prevalencia Nacional:</strong> Dos de cada tres mujeres en áreas urbanas de El Salvador han sufrido violencia sexual en algún momento de su vida. En áreas rurales, la cifra es de 54 de cada 100 mujeres.
+                </div>
+                <div class="citation">
+                    UNFPA El Salvador - Encuesta Nacional de Violencia Sexual contra las Mujeres, Dirección General de Estadísticas y Censos.
+                </div>
+            </div>
+            
+            <div class="section">
+                <h2>Justicia y Respuesta Institucional</h2>
+                <p>
+                    Uno de los mayores desafíos es el acceso a justicia. Los datos revelan serias deficiencias en el sistema:
+                </p>
+                <div class="chart-container">
+                    <div class="chart-title">Resultados Judiciales de Casos de Violencia Sexual</div>
+                    <canvas id="justiceChart"></canvas>
+                </div>
+                <div class="citation">
+                    OUDH-UCA - Análisis del sistema de justicia 2019-2022.
+                </div>
+                
+                <div class="info-box">
+                    <strong>Brecha en Atención:</strong> Solo el 12% de las víctimas registradas recibieron atención psicológica, legal o social entre 2019-2022. De 25,000 casos, únicamente 2,658 fueron atendidos por ISDEMU.
+                </div>
+                <div class="citation">
+                    Noticias de El Salvador - "Más de 5 mil mujeres y niñas son agredidas sexualmente al año", octubre 2024.
+                </div>
+            </div>
+            
+            <div class="section">
+                <h2>Prevención y Educación</h2>
+                <p>
+                    La prevención de la violencia sexual requiere un esfuerzo comunitario y educativo integral:
+                </p>
+                <ul class="types-list">
+                    <li><strong>Educación Integral en Sexualidad:</strong> Enseñar desde temprana edad sobre consentimiento, respeto y derechos.</li>
+                    <li><strong>Formación en Consentimiento:</strong> Comprender que cualquier acto sexual debe ser acordado libre, voluntaria y claramente por ambas partes.</li>
+                    <li><strong>Intervención de Espectadores:</strong> Aprender a intervenir de manera segura cuando se observa a alguien en riesgo.</li>
+                    <li><strong>Denunciar y Apoyar:</strong> Romper el silencio, denunciar casos y ofrecer apoyo a víctimas y sobrevivientes.</li>
+                    <li><strong>Educación Familiar:</strong> Enseñar a los niños sobre límites personales y que pueden decidir quién los toca.</li>
+                </ul>
+                <div class="citation">
+                    MedlinePlus - "Agresión sexual -- prevención" y NMCSAP - Guías de prevención de violencia sexual.
+                </div>
+            </div>
+            
+            <div class="help-section">
+                <h2>¿Necesitas Ayuda?</h2>
+                <p style="font-size: 1.2em; margin-bottom: 20px;">
+                    Si eres víctima o conoces a alguien que necesita ayuda, estos recursos están disponibles:
+                </p>
+                <div class="help-number">☎️ 126</div>
+                <p>Línea de Emergencia de la Fiscalía General de la República</p>
+                <div class="help-number">☎️ 911</div>
+                <p>Emergencias Policiales</p>
+                <div class="help-number">☎️ 2510-5800</div>
+                <p>ISDEMU - Instituto Salvadoreño para el Desarrollo de la Mujer</p>
+                <p style="margin-top: 30px; font-size: 1.1em;">
+                    <strong>Recuerda:</strong> La violencia sexual NUNCA es culpa de la víctima. Mereces apoyo, justicia y sanación.
+                </p>
+            </div>
+            
+            <div class="section">
+                <h2>Conclusión</h2>
+                <p>
+                    La violencia sexual en El Salvador representa una crisis de derechos humanos que requiere atención inmediata y sostenida. Con 87% de las víctimas siendo menores de edad y el 91% mujeres y niñas, es imperativo que el Estado, las instituciones y la sociedad civil trabajen conjuntamente para:
+                </p>
+                <ul class="types-list">
+                    <li>Fortalecer los mecanismos de prevención y educación</li>
+                    <li>Mejorar el acceso a la justicia y aumentar las tasas de condena</li>
+                    <li>Ampliar los servicios de atención integral a víctimas</li>
+                    <li>Implementar políticas públicas efectivas basadas en evidencia</li>
+                    <li>Romper el silencio y eliminar la estigmatización</li>
+                </ul>
+                <p>
+                    Solo a través de un compromiso colectivo podemos construir un El Salvador donde todas las personas, especialmente niñas, niños y mujeres, puedan vivir libres de violencia sexual.
+                </p>
+            </div>
+        </div>
+        
+        <footer>
+            <p style="margin-top: 30px; font-size: 0.9em; opacity: 0.8;">
+                © 2024 - Documento informativo con fines educativos y de concientización
+            </p>
+        </footer>
+    </div>
+    
+    <script>
+        // Gráfico de Distribución de Víctimas
+        const victimCtx = document.getElementById('victimChart').getContext('2d');
+        new Chart(victimCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Niñas y Adolescentes', 'Mujeres Adultas'],
+                datasets: [{
+                    data: [276, 40],
+                    backgroundColor: [
+                        'rgba(102, 126, 234, 0.8)',
+                        'rgba(118, 75, 162, 0.8)'
+                    ],
+                    borderColor: [
+                        'rgba(102, 126, 234, 1)',
+                        'rgba(118, 75, 162, 1)'
+                    ],
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            font: { size: 14 },
+                            padding: 20
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const total = 316;
+                                const value = context.parsed;
+                                const percentage = ((value / total) * 100).toFixed(1);
+                                return context.label + ': ' + value + ' (' + percentage + '%)';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+        
+        // Gráfico de Relación del Agresor
+        const perpetratorCtx = document.getElementById('perpetratorChart').getContext('2d');
+        new Chart(perpetratorCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Novios', 'Convivientes', 'Padrastros', 'Exnovios', 'Tíos', 'Padres', 'Exconvivientes'],
+                datasets: [{
+                    label: 'Número de Casos',
+                    data: [35, 28, 25, 19, 16, 16, 16],
+                    backgroundColor: 'rgba(255, 107, 107, 0.8)',
+                    borderColor: 'rgba(255, 107, 107, 1)',
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            stepSize: 5
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return 'Casos: ' + context.parsed.y;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+        
+        // Gráfico de Tipos de Delitos
+        const crimeTypeCtx = document.getElementById('crimeTypeChart').getContext('2d');
+        new Chart(crimeTypeCtx, {
+            type: 'pie',
+            data: {
+                labels: ['Violaciones', 'Agresiones Sexuales', 'Acoso Sexual', 'Estupro', 'Otros'],
+                datasets: [{
+                    data: [39, 20.5, 15.9, 15.8, 8.8],
+                    backgroundColor: [
+                        'rgba(231, 76, 60, 0.8)',
+                        'rgba(230, 126, 34, 0.8)',
+                        'rgba(241, 196, 15, 0.8)',
+                        'rgba(52, 152, 219, 0.8)',
+                        'rgba(149, 165, 166, 0.8)'
+                    ],
+                    borderColor: [
+                        'rgba(231, 76, 60, 1)',
+                        'rgba(230, 126, 34, 1)',
+                        'rgba(241, 196, 15, 1)',
+                        'rgba(52, 152, 219, 1)',
+                        'rgba(149, 165, 166, 1)'
+                    ],
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            font: { size: 13 },
+                            padding: 15
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return context.label + ': ' + context.parsed + '%';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+        
+        // Gráfico de Justicia
+        const justiceCtx = document.getElementById('justiceChart').getContext('2d');
+        new Chart(justiceCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Casos con Condena', 'Casos sin Condena'],
+                datasets: [{
+                    label: 'Porcentaje',
+                    data: [40.89, 59.11],
+                    backgroundColor: [
+                        'rgba(46, 204, 113, 0.8)',
+                        'rgba(231, 76, 60, 0.8)'
+                    ],
+                    borderColor: [
+                        'rgba(46, 204, 113, 1)',
+                        'rgba(231, 76, 60, 1)'
+                    ],
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+                        ticks: {
+                            callback: function(value) {
+                                return value + '%';
+                            }
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return context.parsed.y.toFixed(2) + '%';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
